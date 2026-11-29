@@ -32,7 +32,9 @@ import type {
   QuestionStyle,
   UserStore,
 } from "@/types/quiz";
+import { ChapterNotesGate } from "@/components/ChapterNotesGate";
 import { ExamResults } from "@/components/ExamResults";
+import { ModuleEntryModal } from "@/components/ModuleEntryModal";
 import { QuizRunner } from "@/components/QuizRunner";
 import { StudyNotes } from "@/components/StudyNotes";
 
@@ -91,8 +93,12 @@ export function TrainerApp() {
   const [examCount, setExamCount] = useState<number>(15);
   const [examDifficulty, setExamDifficulty] = useState<Difficulty>("exam");
 
-  // Active quiz / status
+  // Active quiz / guided entry flow / status
   const [session, setSession] = useState<ActiveSession | null>(null);
+  const [promptModuleId, setPromptModuleId] = useState<number | null>(null);
+  const [reviewGateModuleId, setReviewGateModuleId] = useState<number | null>(
+    null,
+  );
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -243,6 +249,8 @@ export function TrainerApp() {
       const updated = mergeQuestionsIntoCache(store, generated);
       persistStore(updated);
 
+      setPromptModuleId(null);
+      setReviewGateModuleId(null);
       setSession({
         mode: params.mode,
         title: params.title,
@@ -260,15 +268,26 @@ export function TrainerApp() {
     }
   }
 
-  function startCachedModuleSession() {
+  function markModuleRead(moduleId: number) {
+    if (store.readModules.includes(moduleId)) return;
+    const nextRead = [...store.readModules, moduleId].sort((a, b) => a - b);
+    persistStore({ ...store, readModules: nextRead });
+  }
+
+  function startCachedModuleSession(targetModuleId?: number) {
     setErrorMsg(null);
-    const cached = store.questionCache[selectedModule.id] ?? [];
+    const mod =
+      curriculum.modules.find((m) => m.id === (targetModuleId ?? selectedModule.id)) ??
+      selectedModule;
+    const cached = store.questionCache[mod.id] ?? [];
     if (cached.length === 0) return;
     const picked = shuffle(cached).slice(0, Math.min(count, cached.length));
+    setPromptModuleId(null);
+    setReviewGateModuleId(null);
     setSession({
       mode: "module",
-      title: `Module ${selectedModule.id}: ${selectedModule.title} (Cached)`,
-      moduleIds: [selectedModule.id],
+      title: `Module ${mod.id}: ${mod.title} (Cached)`,
+      moduleIds: [mod.id],
       questions: picked,
       difficulty,
       styles,
@@ -381,9 +400,11 @@ export function TrainerApp() {
             <button
               type="button"
               id="tab-modules"
-              className={`nav-tab ${tab === "modules" && !session ? "active" : ""}`}
+              className={`nav-tab ${tab === "modules" && !session && reviewGateModuleId === null ? "active" : ""}`}
               onClick={() => {
                 setSession(null);
+                setReviewGateModuleId(null);
+                setPromptModuleId(null);
                 setTab("modules");
               }}
             >
@@ -393,9 +414,11 @@ export function TrainerApp() {
             <button
               type="button"
               id="tab-notes"
-              className={`nav-tab ${tab === "notes" && !session ? "active" : ""}`}
+              className={`nav-tab ${tab === "notes" && !session && reviewGateModuleId === null ? "active" : ""}`}
               onClick={() => {
                 setSession(null);
+                setReviewGateModuleId(null);
+                setPromptModuleId(null);
                 setTab("notes");
               }}
             >
@@ -405,9 +428,11 @@ export function TrainerApp() {
             <button
               type="button"
               id="tab-exam"
-              className={`nav-tab ${tab === "exam" && !session ? "active" : ""}`}
+              className={`nav-tab ${tab === "exam" && !session && reviewGateModuleId === null ? "active" : ""}`}
               onClick={() => {
                 setSession(null);
+                setReviewGateModuleId(null);
+                setPromptModuleId(null);
                 setTab("exam");
               }}
             >
@@ -417,9 +442,11 @@ export function TrainerApp() {
             <button
               type="button"
               id="tab-review"
-              className={`nav-tab ${tab === "review" && !session ? "active" : ""}`}
+              className={`nav-tab ${tab === "review" && !session && reviewGateModuleId === null ? "active" : ""}`}
               onClick={() => {
                 setSession(null);
+                setReviewGateModuleId(null);
+                setPromptModuleId(null);
                 setTab("review");
               }}
             >
@@ -432,9 +459,11 @@ export function TrainerApp() {
             <button
               type="button"
               id="tab-syllabus"
-              className={`nav-tab ${tab === "syllabus" && !session ? "active" : ""}`}
+              className={`nav-tab ${tab === "syllabus" && !session && reviewGateModuleId === null ? "active" : ""}`}
               onClick={() => {
                 setSession(null);
+                setReviewGateModuleId(null);
+                setPromptModuleId(null);
                 setTab("syllabus");
               }}
             >
@@ -444,9 +473,11 @@ export function TrainerApp() {
             <button
               type="button"
               id="tab-settings"
-              className={`nav-tab ${tab === "settings" && !session ? "active" : ""}`}
+              className={`nav-tab ${tab === "settings" && !session && reviewGateModuleId === null ? "active" : ""}`}
               onClick={() => {
                 setSession(null);
+                setReviewGateModuleId(null);
+                setPromptModuleId(null);
                 setTab("settings");
               }}
             >
@@ -537,6 +568,41 @@ export function TrainerApp() {
               onExit={() => setSession(null)}
             />
           )
+        ) : reviewGateModuleId !== null ? (
+          (() => {
+            const gateMod =
+              curriculum.modules.find((m) => m.id === reviewGateModuleId) ??
+              selectedModule;
+            const gateCached = store.questionCache[gateMod.id]?.length ?? 0;
+            return (
+              <ChapterNotesGate
+                module={gateMod}
+                count={count}
+                difficulty={difficulty}
+                cachedCount={gateCached}
+                hasApiKey={hasApiKey}
+                isGenerating={isGenerating}
+                onChangeCount={setCount}
+                onChangeDifficulty={setDifficulty}
+                onBack={() => setReviewGateModuleId(null)}
+                onStartMcq={() => {
+                  markModuleRead(gateMod.id);
+                  startGeneratedSession({
+                    mode: "module",
+                    title: `Module ${gateMod.id}: ${gateMod.title}`,
+                    moduleIds: [gateMod.id],
+                    count,
+                    difficulty,
+                    styles,
+                  });
+                }}
+                onStartCached={() => {
+                  markModuleRead(gateMod.id);
+                  startCachedModuleSession(gateMod.id);
+                }}
+              />
+            );
+          })()
         ) : (
           <>
             {/* MODULES TAB */}
@@ -605,6 +671,7 @@ export function TrainerApp() {
                           onClick={() => {
                             setSelectedModuleId(mod.id);
                             setShowSummary(false);
+                            setPromptModuleId(mod.id);
                           }}
                         >
                           <div className="module-card-head">
@@ -739,7 +806,7 @@ export function TrainerApp() {
                           type="button"
                           className="btn"
                           disabled={isGenerating}
-                          onClick={startCachedModuleSession}
+                          onClick={() => startCachedModuleSession()}
                         >
                           Practice Cached Set ({Math.min(count, cachedForSelected)} of{" "}
                           {cachedForSelected})
@@ -1285,6 +1352,44 @@ export function TrainerApp() {
           </>
         )}
       </main>
+
+      {promptModuleId !== null &&
+        (() => {
+          const modalMod =
+            curriculum.modules.find((m) => m.id === promptModuleId) ??
+            selectedModule;
+          const modalCached = store.questionCache[modalMod.id]?.length ?? 0;
+          return (
+            <ModuleEntryModal
+              module={modalMod}
+              isRead={store.readModules.includes(modalMod.id)}
+              cachedCount={modalCached}
+              hasApiKey={hasApiKey}
+              isGenerating={isGenerating}
+              count={count}
+              difficulty={difficulty}
+              onChangeCount={setCount}
+              onChangeDifficulty={setDifficulty}
+              onReviewFirst={() => {
+                setPromptModuleId(null);
+                setReviewGateModuleId(modalMod.id);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              onJumpToMcq={() =>
+                startGeneratedSession({
+                  mode: "module",
+                  title: `Module ${modalMod.id}: ${modalMod.title}`,
+                  moduleIds: [modalMod.id],
+                  count,
+                  difficulty,
+                  styles,
+                })
+              }
+              onUseCached={() => startCachedModuleSession(modalMod.id)}
+              onClose={() => setPromptModuleId(null)}
+            />
+          );
+        })()}
     </div>
   );
 }
