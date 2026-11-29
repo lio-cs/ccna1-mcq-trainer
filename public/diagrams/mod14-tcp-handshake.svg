@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <text x="640" y="74" text-anchor="middle" font-size="40" font-weight="700" fill="#0f172a">TCP 3-Way Handshake vs UDP</text>
+
+  <!-- Center Divider -->
+  <line x1="680" y1="125" x2="680" y2="660" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- Left Panel: TCP -->
+  <text x="340" y="150" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">TCP (Reliable, Connection-Oriented)</text>
+
+  <rect x="85" y="185" width="130" height="46" rx="8" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="150" y="215" text-anchor="middle" font-size="20" font-weight="600" fill="#0f172a">Client</text>
+
+  <rect x="465" y="185" width="130" height="46" rx="8" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="530" y="215" text-anchor="middle" font-size="20" font-weight="600" fill="#0f172a">Server</text>
+
+  <line x1="150" y1="231" x2="150" y2="625" stroke="#0f172a" stroke-width="3"/>
+  <line x1="530" y1="231" x2="530" y2="625" stroke="#0f172a" stroke-width="3"/>
+
+  <!-- Step 1: SYN -->
+  <line x1="150" y1="285" x2="516" y2="335" stroke="#0369a1" stroke-width="4"/>
+  <polygon points="528,337 508,325 505,344" fill="#0369a1"/>
+  <text x="340" y="294" text-anchor="middle" font-size="19" font-weight="600" fill="#0369a1">1. SYN (Seq=100)</text>
+
+  <!-- Step 2: SYN-ACK -->
+  <line x1="530" y1="390" x2="164" y2="440" stroke="#15803d" stroke-width="4"/>
+  <polygon points="152,442 172,430 175,449" fill="#15803d"/>
+  <text x="340" y="398" text-anchor="middle" font-size="19" font-weight="600" fill="#15803d">2. SYN-ACK (Seq=300, Ack=101)</text>
+
+  <!-- Step 3: ACK -->
+  <line x1="150" y1="495" x2="516" y2="545" stroke="#0369a1" stroke-width="4"/>
+  <polygon points="528,547 508,535 505,554" fill="#0369a1"/>
+  <text x="340" y="504" text-anchor="middle" font-size="19" font-weight="600" fill="#0369a1">3. ACK (Ack=301)</text>
+
+  <!-- Established Banner -->
+  <rect x="130" y="585" width="420" height="48" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+  <text x="340" y="616" text-anchor="middle" font-size="20" font-weight="700" fill="#15803d">Session Established — Ordered, Reliable Delivery</text>
+
+  <!-- Right Panel: UDP -->
+  <text x="980" y="150" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">UDP (Fast, Connectionless)</text>
+
+  <rect x="745" y="185" width="130" height="46" rx="8" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="810" y="215" text-anchor="middle" font-size="20" font-weight="600" fill="#0f172a">Client</text>
+
+  <rect x="1085" y="185" width="130" height="46" rx="8" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="1150" y="215" text-anchor="middle" font-size="20" font-weight="600" fill="#0f172a">Server</text>
+
+  <line x1="810" y1="231" x2="810" y2="625" stroke="#0f172a" stroke-width="3"/>
+  <line x1="1150" y1="231" x2="1150" y2="625" stroke="#0f172a" stroke-width="3"/>
+
+  <!-- UDP Datagrams -->
+  <line x1="810" y1="305" x2="1136" y2="305" stroke="#0369a1" stroke-width="4"/>
+  <polygon points="1148,305 1130,295 1130,315" fill="#0369a1"/>
+  <text x="980" y="290" text-anchor="middle" font-size="19" font-weight="600" fill="#0369a1">Datagram 1</text>
+
+  <line x1="810" y1="385" x2="1136" y2="385" stroke="#0369a1" stroke-width="4"/>
+  <polygon points="1148,385 1130,375 1130,395" fill="#0369a1"/>
+  <text x="980" y="370" text-anchor="middle" font-size="19" font-weight="600" fill="#0369a1">Datagram 2</text>
+
+  <line x1="810" y1="465" x2="1136" y2="465" stroke="#0369a1" stroke-width="4"/>
+  <polygon points="1148,465 1130,455 1130,475" fill="#0369a1"/>
+  <text x="980" y="450" text-anchor="middle" font-size="19" font-weight="600" fill="#0369a1">Datagram 3</text>
+
+  <rect x="770" y="545" width="420" height="88" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="980" y="582" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">No Handshake · Best-Effort Delivery</text>
+  <text x="980" y="612" text-anchor="middle" font-size="16" fill="#475569">Low overhead for DNS, DHCP, VoIP &amp; video streaming</text>
+</svg>

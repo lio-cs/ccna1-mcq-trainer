@@ -87,3 +87,31 @@ test("note bullet splitter preserves IPv4 addresses, domains, and covers all 17 
     assert.ok(totalBullets >= 5, `Module ${mod.id} should produce >= 5 note bullets`);
   }
 });
+
+test("all registered section diagrams exist in public/diagrams and match curriculum sections", () => {
+  const diagramsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/lib/diagrams.ts"),
+    "utf-8",
+  );
+  const matches = [
+    ...diagramsSrc.matchAll(
+      /moduleId:\s*(\d+),\s*sectionHeading:\s*"([^"]+)",\s*src:\s*"([^"]+)"/g,
+    ),
+  ];
+  assert.equal(matches.length, 12, "Expected 12 registered concept diagrams");
+
+  for (const [, modIdStr, heading, src] of matches) {
+    const modId = Number(modIdStr);
+    const mod = curriculum.modules.find((m) => m.id === modId);
+    assert.ok(mod, `Module ${modId} not found in curriculum.json`);
+    const hasHeading = mod.sections.some(
+      (s) => s.heading.toLowerCase() === heading.toLowerCase(),
+    );
+    assert.ok(
+      hasHeading,
+      `Heading "${heading}" not found in Module ${modId}`,
+    );
+    const assetPath = path.resolve(process.cwd(), "public", src.replace(/^\//, ""));
+    assert.ok(fs.existsSync(assetPath), `Diagram asset missing: ${assetPath}`);
+  }
+});

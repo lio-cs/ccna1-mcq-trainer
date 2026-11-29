@@ -1419,4 +1419,85 @@ button:disabled {
   }
 }
 
+/* Concept Diagrams inside Notes & Review Gate */
+.note-diagram-card {
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.note-diagram-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #ffffff;
+  cursor: zoom-in;
+}
+
+.note-diagram-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.note-diagram-zoom {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.85;
+  transition: opacity 120ms ease;
+}
+
+.note-diagram-trigger:hover .note-diagram-zoom {
+  opacity: 1;
+}
+
+.note-diagram-caption {
+  margin: 0;
+  padding: 9px 12px;
+  border-top: 1px solid var(--surface-subtle);
+  background: var(--surface-subtle);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.lightbox-card {
+  width: 100%;
+  max-width: 980px;
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.lightbox-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
+
 

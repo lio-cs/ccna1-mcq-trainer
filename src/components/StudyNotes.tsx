@@ -10,7 +10,9 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import { NoteDiagram } from "@/components/NoteDiagram";
 import { curriculum } from "@/lib/curriculum";
+import { getSectionDiagram } from "@/lib/diagrams";
 import {
   contentToNoteBullets,
   estimateReadMinutes,
@@ -251,6 +253,7 @@ export function StudyNotes({
           <div className="note-sections-stack">
             {activeModule.sections.map((sec, idx) => {
               const bullets = contentToNoteBullets(sec.content);
+              const diagram = getSectionDiagram(activeModule.id, sec.heading);
               return (
                 <section
                   key={`${activeModule.id}-${idx}`}
@@ -265,6 +268,8 @@ export function StudyNotes({
                       {renderHighlightedText(sec.heading, query)}
                     </h3>
                   </div>
+
+                  {diagram && <NoteDiagram diagram={diagram} />}
 
                   {viewMode === "notes" ? (
                     <ul className="note-bullets">

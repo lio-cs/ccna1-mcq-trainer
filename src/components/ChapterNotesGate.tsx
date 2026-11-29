@@ -8,6 +8,8 @@ import {
   Circle,
   Sparkles,
 } from "lucide-react";
+import { NoteDiagram } from "@/components/NoteDiagram";
+import { getSectionDiagram } from "@/lib/diagrams";
 import { contentToNoteBullets, estimateReadMinutes } from "@/lib/notes";
 import type { Difficulty, ModuleCurriculum } from "@/types/quiz";
 
@@ -139,6 +141,7 @@ export function ChapterNotesGate({
         {module.sections.map((sec, idx) => {
           const isChecked = checkedSections.includes(idx);
           const bullets = contentToNoteBullets(sec.content);
+          const diagram = getSectionDiagram(module.id, sec.heading);
           return (
             <section
               key={idx}
@@ -170,6 +173,8 @@ export function ChapterNotesGate({
                   )}
                 </button>
               </div>
+
+              {diagram && <NoteDiagram diagram={diagram} />}
 
               {viewMode === "notes" ? (
                 <ul className="note-bullets">
