@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GEMINI_MODEL, generateQuestionsWithGemini } from "@/lib/gemini";
+import { generateQuestionsWithGemini } from "@/lib/gemini";
 import type {
   Difficulty,
   GenerateRequestPayload,
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const questions = await generateQuestionsWithGemini({
+    const { questions, model } = await generateQuestionsWithGemini({
       apiKey,
       moduleIds,
       count,
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       questions,
       generatedAt: new Date().toISOString(),
-      model: GEMINI_MODEL,
+      model,
     });
   } catch (err) {
     const message =

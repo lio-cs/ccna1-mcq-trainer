@@ -7,7 +7,17 @@ import type {
   QuestionStyle,
 } from "@/types/quiz";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL =
+  process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+
+const MODEL_FALLBACK_CHAIN = Array.from(
+  new Set([
+    GEMINI_MODEL,
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-latest",
+  ]),
+);
 
 const VALID_STYLES = new Set<QuestionStyle>([
   "conceptual",
@@ -219,7 +229,7 @@ export async function generateQuestionsWithGemini(params: {
   difficulty: Difficulty;
   styles: QuestionStyle[];
   excludeStems?: string[];
-}): Promise<Question[]> {
+}): Promise<{ questions: Question[]; model: string }> {
   const modules = getModules(params.moduleIds);
   if (modules.length === 0) {
     throw new Error("No valid module IDs were provided.");
@@ -234,24 +244,45 @@ export async function generateQuestionsWithGemini(params: {
     excludeStems: params.excludeStems ?? [],
   });
 
-  const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: QUESTION_RESPONSE_SCHEMA,
-      temperature: 0.7,
-    },
-  });
+  let responseText: string | undefined;
+  let usedModel = GEMINI_MODEL;
+  let lastError: unknown;
 
-  const text = response.text;
-  if (!text) {
+  for (const modelName of MODEL_FALLBACK_CHAIN) {
+    try {
+      const response = await ai.models.generateContent({
+        model: modelName,
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: QUESTION_RESPONSE_SCHEMA,
+          temperature: 0.7,
+        },
+      });
+      responseText = response.text;
+      usedModel = modelName;
+      break;
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isModelNotFound =
+        msg.includes("404") ||
+        msg.includes("NOT_FOUND") ||
+        msg.toLowerCase().includes("no longer available");
+      if (!isModelNotFound) {
+        throw err;
+      }
+    }
+  }
+
+  if (!responseText) {
+    if (lastError instanceof Error) throw lastError;
     throw new Error("Gemini returned an empty response.");
   }
 
   let parsed: { questions?: unknown };
   try {
-    parsed = JSON.parse(text) as { questions?: unknown };
+    parsed = JSON.parse(responseText) as { questions?: unknown };
   } catch {
     throw new Error("Gemini returned malformed JSON.");
   }
@@ -266,5 +297,5 @@ export async function generateQuestionsWithGemini(params: {
     throw new Error("No valid questions could be extracted from Gemini output.");
   }
 
-  return questions;
+  return { questions, model: usedModel };
 }
