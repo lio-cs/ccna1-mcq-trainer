@@ -34,8 +34,9 @@ import type {
 } from "@/types/quiz";
 import { ExamResults } from "@/components/ExamResults";
 import { QuizRunner } from "@/components/QuizRunner";
+import { StudyNotes } from "@/components/StudyNotes";
 
-type TabId = "modules" | "exam" | "review" | "syllabus" | "settings";
+type TabId = "modules" | "notes" | "exam" | "review" | "syllabus" | "settings";
 
 interface ActiveSession {
   mode: "module" | "exam" | "review";
@@ -388,6 +389,18 @@ export function TrainerApp() {
             >
               <Layers size={15} />
               Modules (17)
+            </button>
+            <button
+              type="button"
+              id="tab-notes"
+              className={`nav-tab ${tab === "notes" && !session ? "active" : ""}`}
+              onClick={() => {
+                setSession(null);
+                setTab("notes");
+              }}
+            >
+              <BookOpen size={15} />
+              Study Notes
             </button>
             <button
               type="button"
@@ -760,6 +773,26 @@ export function TrainerApp() {
                   </aside>
                 </div>
               </section>
+            )}
+
+            {/* STUDY NOTES TAB */}
+            {tab === "notes" && (
+              <StudyNotes
+                readModules={store.readModules}
+                onToggleRead={(moduleId) => {
+                  const exists = store.readModules.includes(moduleId);
+                  const nextRead = exists
+                    ? store.readModules.filter((id) => id !== moduleId)
+                    : [...store.readModules, moduleId].sort((a, b) => a - b);
+                  persistStore({ ...store, readModules: nextRead });
+                }}
+                onPracticeModule={(moduleId) => {
+                  setSelectedModuleId(moduleId);
+                  setShowSummary(false);
+                  setTab("modules");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              />
             )}
 
             {/* EXAM SIMULATOR TAB */}

@@ -104,6 +104,7 @@ export interface UserStore {
   questionCache: Record<number, Question[]>;
   reviewQueue: ReviewItem[];
   examHistory: ExamAttempt[];
+  readModules: number[];
 }
 
 export interface GenerateRequestPayload {

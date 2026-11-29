@@ -47,3 +47,43 @@ test("University of Pécs grading thresholds match syllabus rules", () => {
   assert.equal(grade(85, 100), 5);
   assert.equal(grade(100, 100), 5);
 });
+
+test("note bullet splitter preserves IPv4 addresses, domains, and covers all 17 modules", () => {
+  function splitToBullets(content) {
+    const bullets = [];
+    for (const line of content.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
+      if (line.startsWith("- ") || line.startsWith("• ")) {
+        bullets.push({ text: line.slice(2).trim(), isSubItem: true });
+        continue;
+      }
+      const protectedLine = line
+        .replace(/\b(\d+)\.(\d+)/g, "$1\u0000$2")
+        .replace(/\b(www|netacad|cisco|e\.g|i\.e|vs|etc|v\d+)\./gi, (m) =>
+          m.replace(/\./g, "\u0000"),
+        )
+        .replace(/\.([a-z]{2,4})\b/gi, "\u0000$1");
+      const sentences = protectedLine
+        .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(\[])/)
+        .map((s) => s.replace(/\u0000/g, ".").trim())
+        .filter(Boolean);
+      for (const s of sentences) bullets.push({ text: s, isSubItem: false });
+    }
+    return bullets;
+  }
+
+  const sample =
+    "Use 192.168.1.1 as the default gateway. Visit www.netacad.com for labs.\n- Antivirus\n- Firewall";
+  const bullets = splitToBullets(sample);
+  assert.equal(bullets.length, 4);
+  assert.equal(bullets[0].text, "Use 192.168.1.1 as the default gateway.");
+  assert.equal(bullets[1].text, "Visit www.netacad.com for labs.");
+  assert.equal(bullets[2].isSubItem, true);
+
+  for (const mod of curriculum.modules) {
+    const totalBullets = mod.sections.reduce(
+      (sum, s) => sum + splitToBullets(s.content).length,
+      0,
+    );
+    assert.ok(totalBullets >= 5, `Module ${mod.id} should produce >= 5 note bullets`);
+  }
+});

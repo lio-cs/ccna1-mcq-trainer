@@ -18,6 +18,7 @@ export function createEmptyStore(): UserStore {
     questionCache: {},
     reviewQueue: [],
     examHistory: [],
+    readModules: [],
   };
 }
 
@@ -34,6 +35,9 @@ export function loadStore(): UserStore {
       questionCache: parsed.questionCache && typeof parsed.questionCache === "object" ? parsed.questionCache : {},
       reviewQueue: Array.isArray(parsed.reviewQueue) ? parsed.reviewQueue : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      readModules: Array.isArray(parsed.readModules)
+        ? parsed.readModules.filter((n): n is number => Number.isInteger(n))
+        : [],
     };
   } catch {
     return createEmptyStore();
@@ -146,5 +150,8 @@ export function parseImportedStore(raw: string, currentKey: string): UserStore {
     questionCache: parsed.questionCache && typeof parsed.questionCache === "object" ? parsed.questionCache : {},
     reviewQueue: Array.isArray(parsed.reviewQueue) ? parsed.reviewQueue : [],
     examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+    readModules: Array.isArray(parsed.readModules)
+      ? parsed.readModules.filter((n): n is number => Number.isInteger(n))
+      : [],
   };
 }
